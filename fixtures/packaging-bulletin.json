@@ -1,0 +1,39 @@
+{
+  "revision": "morning",
+  "source": "westbay-bulletin-31.json",
+  "entries": [
+    {
+      "id": "spring-water",
+      "barcode": "4006381333931",
+      "market": "west-bay",
+      "material": "pet",
+      "capacity_ml": 500,
+      "deposit_cents": 15,
+      "from": "2026-10-01",
+      "until": "2027-01-01",
+      "bulletin": "WB supplier circular 31"
+    },
+    {
+      "id": "east-water",
+      "barcode": "4006381333931",
+      "market": "east-ridge",
+      "material": "pet",
+      "capacity_ml": 500,
+      "deposit_cents": 10,
+      "from": "2026-10-01",
+      "until": "2027-01-01",
+      "bulletin": "ER import circular 14"
+    },
+    {
+      "id": "scan-typo",
+      "barcode": "4006381333930",
+      "market": "west-bay",
+      "material": "pet",
+      "capacity_ml": 500,
+      "deposit_cents": 15,
+      "from": "2026-10-01",
+      "until": "2027-01-01",
+      "bulletin": "WB supplier circular 31"
+    }
+  ]
+}

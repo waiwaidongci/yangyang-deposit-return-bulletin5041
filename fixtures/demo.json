@@ -1,0 +1,226 @@
+[
+  {
+    "action": "stage-packaging-bulletin",
+    "data": {
+      "revision": "morning",
+      "source": "westbay-bulletin-31.json",
+      "entries": [
+        {
+          "id": "spring-water",
+          "barcode": "4006381333931",
+          "market": "west-bay",
+          "material": "pet",
+          "capacity_ml": 500,
+          "deposit_cents": 15,
+          "from": "2026-10-01",
+          "until": "2027-01-01",
+          "bulletin": "WB supplier circular 31"
+        },
+        {
+          "id": "east-water",
+          "barcode": "4006381333931",
+          "market": "east-ridge",
+          "material": "pet",
+          "capacity_ml": 500,
+          "deposit_cents": 10,
+          "from": "2026-10-01",
+          "until": "2027-01-01",
+          "bulletin": "ER import circular 14"
+        },
+        {
+          "id": "scan-typo",
+          "barcode": "4006381333930",
+          "market": "west-bay",
+          "material": "pet",
+          "capacity_ml": 500,
+          "deposit_cents": 15,
+          "from": "2026-10-01",
+          "until": "2027-01-01",
+          "bulletin": "WB supplier circular 31"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 2,
+      "rejected": 1
+    }
+  },
+  {
+    "action": "review-quarantine",
+    "data": {
+      "revision": "morning"
+    },
+    "expect": {
+      "next_after_ordinal": null
+    }
+  },
+  {
+    "action": "publish-packaging-bulletin",
+    "data": {
+      "revision": "morning",
+      "expected_epoch": 0
+    },
+    "expect": {
+      "revision": "morning",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "check-deposit-barcode",
+    "data": {
+      "barcode": "4006-381333931",
+      "market": "west-bay",
+      "day": "2026-11-18"
+    },
+    "expect": {
+      "outcome": "returnable_packaging",
+      "match_ids": [
+        "spring-water"
+      ]
+    }
+  },
+  {
+    "action": "issue-packaging-return-slip",
+    "data": {
+      "barcode": "4006-381333931",
+      "market": "west-bay",
+      "day": "2026-11-18"
+    },
+    "expect": {
+      "outcome": "returnable_packaging",
+      "revision": "morning",
+      "match_ids": [
+        "spring-water"
+      ]
+    }
+  },
+  {
+    "action": "post-notice",
+    "data": {
+      "notice": "review-window",
+      "target": "spring-water",
+      "from": "2026-11-18",
+      "effect": "suppress",
+      "reason": "Awaiting the confirmed upstream correction",
+      "expected_notice_epoch": 0
+    },
+    "expect": {
+      "notice_epoch": 1
+    }
+  },
+  {
+    "action": "check-deposit-barcode",
+    "data": {
+      "barcode": "4006-381333931",
+      "market": "west-bay",
+      "day": "2026-11-18"
+    },
+    "expect": {
+      "outcome": "held_by_notice",
+      "match_ids": []
+    }
+  },
+  {
+    "action": "close-notice",
+    "data": {
+      "notice": "review-window",
+      "reason": "Correction reviewed",
+      "expected_notice_epoch": 1
+    },
+    "expect": {
+      "notice_epoch": 2
+    }
+  },
+  {
+    "action": "stage-packaging-bulletin",
+    "data": {
+      "revision": "afternoon",
+      "parent": "morning",
+      "source": "Correction for westbay-bulletin-31.json",
+      "entries": [
+        {
+          "id": "spring-water",
+          "op": "withdraw"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 1,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "publish-packaging-bulletin",
+    "data": {
+      "revision": "afternoon",
+      "expected_epoch": 0
+    },
+    "error": 409
+  },
+  {
+    "action": "publish-packaging-bulletin",
+    "data": {
+      "revision": "afternoon",
+      "expected_epoch": 1
+    },
+    "expect": {
+      "revision": "afternoon",
+      "epoch": 2
+    }
+  },
+  {
+    "action": "check-deposit-barcode",
+    "data": {
+      "barcode": "4006-381333931",
+      "market": "west-bay",
+      "day": "2026-11-18"
+    },
+    "expect": {
+      "outcome": "no_local_packaging_bulletin",
+      "match_ids": []
+    }
+  },
+  {
+    "action": "compare-deposit-bulletins",
+    "data": {
+      "older": "morning",
+      "newer": "afternoon"
+    },
+    "expect": {
+      "changes": [
+        {
+          "id": "spring-water",
+          "status": "withdrawn",
+          "before_deposit": 15,
+          "after_deposit": null
+        }
+      ]
+    }
+  },
+  {
+    "action": "rollback-packaging-bulletin",
+    "data": {
+      "revision": "morning",
+      "expected_epoch": 2,
+      "reason": "Restore prior approved release"
+    },
+    "expect": {
+      "epoch": 3
+    }
+  },
+  {
+    "action": "check-deposit-barcode",
+    "data": {
+      "barcode": "4006-381333931",
+      "market": "west-bay",
+      "day": "2026-11-18"
+    },
+    "expect": {
+      "outcome": "returnable_packaging",
+      "match_ids": [
+        "spring-water"
+      ],
+      "notice_epoch": 2
+    }
+  }
+]

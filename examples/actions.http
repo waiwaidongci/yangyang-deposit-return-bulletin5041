@@ -1,0 +1,224 @@
+@base = http://127.0.0.1:19704
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-packaging-bulletin
+Content-Type: application/json
+
+{
+  "revision": "morning",
+  "source": "westbay-bulletin-31.json",
+  "entries": [
+    {
+      "id": "spring-water",
+      "barcode": "4006381333931",
+      "market": "west-bay",
+      "material": "pet",
+      "capacity_ml": 500,
+      "deposit_cents": 15,
+      "from": "2026-10-01",
+      "until": "2027-01-01",
+      "bulletin": "WB supplier circular 31"
+    },
+    {
+      "id": "east-water",
+      "barcode": "4006381333931",
+      "market": "east-ridge",
+      "material": "pet",
+      "capacity_ml": 500,
+      "deposit_cents": 10,
+      "from": "2026-10-01",
+      "until": "2027-01-01",
+      "bulletin": "ER import circular 14"
+    },
+    {
+      "id": "scan-typo",
+      "barcode": "4006381333930",
+      "market": "west-bay",
+      "material": "pet",
+      "capacity_ml": 500,
+      "deposit_cents": 15,
+      "from": "2026-10-01",
+      "until": "2027-01-01",
+      "bulletin": "WB supplier circular 31"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/review-quarantine
+Content-Type: application/json
+
+{
+  "revision": "morning"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/publish-packaging-bulletin
+Content-Type: application/json
+
+{
+  "revision": "morning",
+  "expected_epoch": 0
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/check-deposit-barcode
+Content-Type: application/json
+
+{
+  "barcode": "4006-381333931",
+  "market": "west-bay",
+  "day": "2026-11-18"
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/issue-packaging-return-slip
+Content-Type: application/json
+
+{
+  "barcode": "4006-381333931",
+  "market": "west-bay",
+  "day": "2026-11-18"
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/post-notice
+Content-Type: application/json
+
+{
+  "notice": "review-window",
+  "target": "spring-water",
+  "from": "2026-11-18",
+  "effect": "suppress",
+  "reason": "Awaiting the confirmed upstream correction",
+  "expected_notice_epoch": 0
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/check-deposit-barcode
+Content-Type: application/json
+
+{
+  "barcode": "4006-381333931",
+  "market": "west-bay",
+  "day": "2026-11-18"
+}
+
+###
+
+# 8. Expected HTTP 200
+POST {{base}}/v1/actions/close-notice
+Content-Type: application/json
+
+{
+  "notice": "review-window",
+  "reason": "Correction reviewed",
+  "expected_notice_epoch": 1
+}
+
+###
+
+# 9. Expected HTTP 200
+POST {{base}}/v1/actions/stage-packaging-bulletin
+Content-Type: application/json
+
+{
+  "revision": "afternoon",
+  "parent": "morning",
+  "source": "Correction for westbay-bulletin-31.json",
+  "entries": [
+    {
+      "id": "spring-water",
+      "op": "withdraw"
+    }
+  ]
+}
+
+###
+
+# 10. Expected HTTP 409
+POST {{base}}/v1/actions/publish-packaging-bulletin
+Content-Type: application/json
+
+{
+  "revision": "afternoon",
+  "expected_epoch": 0
+}
+
+###
+
+# 11. Expected HTTP 200
+POST {{base}}/v1/actions/publish-packaging-bulletin
+Content-Type: application/json
+
+{
+  "revision": "afternoon",
+  "expected_epoch": 1
+}
+
+###
+
+# 12. Expected HTTP 200
+POST {{base}}/v1/actions/check-deposit-barcode
+Content-Type: application/json
+
+{
+  "barcode": "4006-381333931",
+  "market": "west-bay",
+  "day": "2026-11-18"
+}
+
+###
+
+# 13. Expected HTTP 200
+POST {{base}}/v1/actions/compare-deposit-bulletins
+Content-Type: application/json
+
+{
+  "older": "morning",
+  "newer": "afternoon"
+}
+
+###
+
+# 14. Expected HTTP 200
+POST {{base}}/v1/actions/rollback-packaging-bulletin
+Content-Type: application/json
+
+{
+  "revision": "morning",
+  "expected_epoch": 2,
+  "reason": "Restore prior approved release"
+}
+
+###
+
+# 15. Expected HTTP 200
+POST {{base}}/v1/actions/check-deposit-barcode
+Content-Type: application/json
+
+{
+  "barcode": "4006-381333931",
+  "market": "west-bay",
+  "day": "2026-11-18"
+}
