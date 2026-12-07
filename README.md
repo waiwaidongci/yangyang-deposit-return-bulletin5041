@@ -43,6 +43,7 @@ service/             业务服务包
     revisions.py       Build immutable index editions and switch the active pointer by compare-and-swap.
     semantics.py       Verify packaging bulletin eligibility using a check digit and dated market rules.
     workflow.py        Operator actions and transaction-owned schema setup.
+    morning_plan.py    Two-station offline slip allocation under the deposit cut and guarantee cap.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
 docs/                API、运维与业务操作步骤
@@ -52,10 +53,25 @@ compose.yaml         本机 API 服务、健康检查和 SQLite 命名卷
 requirements.txt     依赖清单
 pyproject.toml       Python 版本及项目元数据
 Makefile             test、demo 和 run 快捷命令
+scripts/             报告生成与证据链路核验脚本
+reports/             生成的站长报告与核验记录（运行脚本产出）
 ```
+
+## 两站早班查询单分配（西湾 15→10、担保 30 分）
+
+`plan-morning-allocation` 合并两个离线回收点的早班查询单名单：同一单两站重复只付一次；上游补正后旧单失效，出车前已承诺的单仍按原 15 分认；30 分财务担保（新旧差额口径，含补正前已付差额）为硬上限；目标是当天办成人数最多，并优先保住错过不再来的偏远渡口点。输出每站当班认单名单、推迟预约、冲突裁决，以及每张推迟单“换一种分配能挽回谁、挤掉谁”的精确反事实。
+
+```sh
+python3 -m service plan-morning-allocation --input fixtures/morning-shifts.json
+python3 scripts/build_morning_report.py     # reports/morning-plan-<day>.md / .json
+python3 scripts/verify_evidence_lifecycle.py
+```
+
+数据模式、口径与真实名单录入见[两站分配操作说明](docs/MORNING_ALLOCATION.md)，规则回归见 `tests/test_morning_plan.py`。
 
 ## 操作资料
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [两站早班查询单分配](docs/MORNING_ALLOCATION.md)
 - [备份与恢复](docs/OPERATIONS.md)

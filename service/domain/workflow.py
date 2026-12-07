@@ -1,5 +1,5 @@
 """Operator actions and transaction-owned schema setup."""
-from . import notices, receipts, records, revisions, semantics
+from . import morning_plan, notices, receipts, records, revisions, semantics
 
 
 def configure(db):
@@ -28,6 +28,7 @@ ACTIONS = {
     'recheck-handoff': receipts.recheck,
     'show-handoff': receipts.details,
     'list-handoffs': receipts.recently_issued,
+    'plan-morning-allocation': morning_plan.dispatch,
 }
 
 # Result handoffs and control-plane actions validate current versions before acting.

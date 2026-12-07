@@ -1,0 +1,46 @@
+{
+  "day": "2026-12-07",
+  "old_edition": {
+    "revision": "morning-1207",
+    "epoch": 1,
+    "deposit_cents": 15,
+    "handoff_token": "a85378ba14d6b39a39c3b9d2e1c64ce794c9f0805aafc4c42cca3348254fd394"
+  },
+  "correction": {
+    "revision": "correction-1207",
+    "epoch": 2,
+    "deposit_cents": 10,
+    "stage_accepted": 1,
+    "stage_rejected": 0
+  },
+  "old_slip_recheck": {
+    "status": "evidence_changed",
+    "issued_revision": "morning-1207",
+    "current_revision": "correction-1207",
+    "issued_match_ids": [
+      "spring-water"
+    ],
+    "current_match_ids": [
+      "spring-water"
+    ],
+    "match_changes": {
+      "added": [],
+      "removed": [],
+      "updated": [
+        "spring-water"
+      ]
+    }
+  },
+  "new_slip": {
+    "handoff_token": "08a94d3e4898921b506b62f645a26f8960cbc4b5942a7bd10025ebfacc72cf88",
+    "revision": "correction-1207",
+    "deposit_cents": 10
+  },
+  "assertions": {
+    "old_deposit_is_15": true,
+    "new_deposit_is_10": true,
+    "old_handoff_evidence_changed": true,
+    "spring_water_updated": true,
+    "new_handoff_on_correction": true
+  }
+}
